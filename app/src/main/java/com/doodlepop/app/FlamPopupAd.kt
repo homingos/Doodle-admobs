@@ -47,7 +47,10 @@ class FlamPopupAd(private val activity: Activity) {
                     val ms = SystemClock.elapsedRealtime() - openedAt
                     Log.d(TAG, "onAdLoaded +${ms}ms responseInfo=${responseInfo}")
                     val wait = (DELAY_MS - ms).coerceAtLeast(0)
-                    handler.postDelayed({ present() }, wait)
+                    // Qualified on purpose: inside apply{} a bare `handler` is
+                    // View.getHandler(), which is null until the ad view is
+                    // attached (it only gets attached in present()).
+                    this@FlamPopupAd.handler.postDelayed({ present() }, wait)
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
@@ -110,7 +113,9 @@ class FlamPopupAd(private val activity: Activity) {
             val pad = (16 * dp).toInt()
             setPadding(pad, pad, pad, pad)
             addView(close)
-            addView(view)
+            // Explicit 300x250dp: with no params a vertical LinearLayout gives the
+            // ad MATCH_PARENT width, i.e. the 40dp of the ✕, squashing the creative.
+            addView(view, LinearLayout.LayoutParams((300 * dp).toInt(), (250 * dp).toInt()))
         }
         d.setContentView(box)
         d.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
