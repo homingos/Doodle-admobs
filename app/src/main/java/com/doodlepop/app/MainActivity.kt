@@ -37,6 +37,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var interstitial: InterstitialAdManager
     private lateinit var consent: ConsentManager
     private var bannerAdView: AdView? = null
+    private var flamPopup: FlamPopupAd? = null
     private var adsInitialized = false
 
     /** The picked photo, after transforms. Filter pipeline runs against this. */
@@ -412,6 +413,12 @@ class MainActivity : AppCompatActivity() {
 
         interstitial = InterstitialAdManager(this, BuildConfig.ADMOB_INTERSTITIAL_UNIT_ID)
         interstitial.preload()
+
+        // Flam 300x250 test unit as a popup. Debug builds only: an ad on launch
+        // is against AdMob policy, so it must not reach release.
+        if (BuildConfig.DEBUG) {
+            flamPopup = FlamPopupAd(this).also { it.showAfterDelay() }
+        }
     }
 
     private fun setBusy(busy: Boolean) {
@@ -431,6 +438,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        flamPopup?.cancel()
+        flamPopup = null
         bannerAdView?.destroy()
         bannerAdView = null
         super.onDestroy()
